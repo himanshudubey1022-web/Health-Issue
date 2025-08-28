@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthWise | Your Guide to Wellness</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc;
+        }
+        .logo-text {
+            font-family: 'Playfair Display', serif;
+        }
+        .card {
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+            transition: transform 0.3s ease-in-out;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .section-header {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1e3a8a;
+            font-family: 'Playfair Display', serif;
+        }
+        /* Custom styles for the message box */
+        .message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 24px 32px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            z-index: 1000;
+            text-align: center;
+        }
+        .backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+        /* Custom hero section styles */
+        .hero {
+            background-image: linear-gradient(to right, rgba(79, 70, 229, 0.8), rgba(124, 58, 237, 0.8)), url('https://picsum.photos/1600/900?random=1');
+            background-size: cover;
+            background-position: center;
+        }
+        .hero h2, .hero p {
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="#home" class="flex items-center space-x-2">
+                <div class="bg-indigo-600 rounded-full p-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+                    </svg>
+                </div>
+                <span class="logo-text text-2xl font-bold text-indigo-800 hidden md:inline">HealthWise</span>
+            </a>
+            <nav class="space-x-4">
+                <a href="#home" class="text-gray-600 hover:text-indigo-600 hover:underline font-medium transition-colors duration-300">Home</a>
+                <a href="#issues" class="text-gray-600 hover:text-indigo-600 hover:underline font-medium transition-colors duration-300">Issues</a>
+                <a href="#about" class="text-gray-600 hover:text-indigo-600 hover:underline font-medium transition-colors duration-300">About</a>
+                <a href="#contact" class="text-gray-600 hover:text-indigo-600 hover:underline font-medium transition-colors duration-300">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto mt-8 px-4 py-8">
+        <div id="content-area">
+            </div>
+    </main>
+
+    <div id="message-box-container" class="hidden">
+        <div class="backdrop"></div>
+        <div class="message-box">
+            <svg class="animate-spin h-8 w-8 text-indigo-600 mx-auto mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <p id="message-text" class="text-gray-700 font-semibold text-lg">Loading...</p>
+        </div>
+    </div>
+
+    <footer class="bg-gray-100 py-6 mt-12">
+        <div class="container mx-auto px-4 text-center text-gray-500">
+            <p>&copy; 2023 HealthWise. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Data for all health issues
+        const allHealthIssues = {
+            'cold': {
+                title: 'The Common Cold',
+                description: 'A viral infection of your nose and throat (upper respiratory tract). It\'s usually harmless and symptoms typically resolve within a week or two.',
+                symptoms: ['Runny or stuffy nose', 'Sore throat', 'Cough', 'Mild body aches or a headache'],
+                moreContent: `
+                    <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                        The common cold is the most frequent infectious disease in humans. Symptoms can be caused by more than 200 different types of viruses, with rhinoviruses being the most common. It's highly contagious and spreads through airborne droplets (from a cough or sneeze) or direct contact with an infected person.
+                    </p>
+                    <h4 class="text-2xl font-bold text-indigo-800 mb-4">Prevention & Treatment</h4>
+                    <ul class="list-disc list-inside text-gray-700 mb-6 leading-relaxed">
+                        <li>**Wash your hands frequently** with soap and water to prevent the spread of germs.</li>
+                        <li>**Avoid touching your face**, especially your eyes, nose, and mouth.</li>
+                        <li>**Stay hydrated** by drinking plenty of water, tea, and clear soups.</li>
+                        <li>**Rest** is crucial for your body to fight the infection.</li>
+                        <li>**Use over-the-counter medications** like decongestants or pain relievers to manage symptoms.</li>
+                        <li>**Use a saline nasal spray** to help with congestion.</li>
+                        <li>**Gargle with warm salt water** to soothe a sore throat.</li>
+                    </ul>
+                    <p class="text-sm text-gray-500 mt-2">Sources: Centers for Disease Control and Prevention (CDC), Mayo Clinic</p>
+                `
+            },
+            'allergies': {
+                title: 'Seasonal Allergies',
+                description: 'Also known as hay fever, this is an immune system response to allergens like pollen, dust mites, or mold.',
+                symptoms: ['Sneezing', 'Itchy or watery eyes', 'Nasal congestion', 'Itchy throat, nose, or ears'],
+                moreContent: `
+                    <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                        Allergies occur when your immune system reacts to a foreign substance—such as pollen, bee venom or pet dander—that doesn't cause a reaction in most people. Seasonal allergies, or hay fever, are a reaction to pollen from trees, grasses, and weeds.
+                    </p>
+                    <h4 class="text-2xl font-bold text-emerald-800 mb-4">Prevention & Management</h4>
+                    <ul class="list-disc list-inside text-gray-700 mb-6 leading-relaxed">
+                        <li>**Monitor pollen counts** and try to stay indoors when they are high.</li>
+                        <li>**Keep windows closed** at home and in your car during peak seasons.</li>
+                        <li>**Use air filters** and clean your home regularly to reduce indoor allergens.</li>
+                        <li>**Over-the-counter antihistamines** and decongestants can provide symptom relief.</li>
+                        <li>**Consult an allergist** for more severe cases, as they may recommend allergy shots (immunotherapy).</li>
+                        <li>**Rinse your nasal passages** with a saline solution.</li>
+                        <li>**Change and wash clothes** after being outdoors to remove pollen.</li>
+                    </ul>
+                    <p class="text-sm text-gray-500 mt-2">Sources: American Academy of Allergy, Asthma & Immunology (AAAAI), Mayo Clinic</p>
+                `
+            },
+            'stress': {
+                title: 'Stress & Anxiety',
+                description: 'Mental and emotional strain or tension resulting from adverse or demanding circumstances. Can manifest both mentally and physically.',
+                symptoms: ['Feeling overwhelmed or irritable', 'Difficulty sleeping or concentrating', 'Muscle tension', 'Increased heart rate'],
+                moreContent: `
+                    <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                        Stress is your body's reaction to a challenge or demand. In short bursts, stress can be positive, but when it becomes chronic, it can have serious health consequences. Chronic stress can lead to headaches, high blood pressure, heart problems, and a weakened immune system.
+                    </p>
+                    <h4 class="text-2xl font-bold text-rose-800 mb-4">Coping Mechanisms</h4>
+                    <ul class="list-disc list-inside text-gray-700 mb-6 leading-relaxed">
+                        <li>**Practice mindfulness and meditation** to calm your mind and body.</li>
+                        <li>**Engage in regular physical activity**; exercise is a powerful stress reliever.</li>
+                        <li>**Get enough sleep** to help your body recover and regulate mood.</li>
+                        <li>**Maintain a balanced diet** to support overall physical and mental health.</li>
+                        <li>**Talk to someone** you trust, or consider speaking with a therapist or counselor.</li>
+                        <li>**Limit caffeine and alcohol intake**, as they can worsen anxiety.</li>
+                        <li>**Set realistic goals** and learn to say no to new commitments.</li>
+                    </ul>
+                    <p class="text-sm text-gray-500 mt-2">Sources: National Institute of Mental Health (NIMH), American Psychological Association (APA)</p>
+                `
+            },
+            'flu': {
+                title: 'Influenza (Flu)',
+                description: 'A common viral infection that attacks your respiratory system. It can cause a fever, body aches, and fatigue.',
+                symptoms: ['Fever or feeling feverish/chills', 'Muscle or body aches', 'Cough and sore throat', 'Fatigue'],
+                moreContent: `
+                    <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                        Influenza, commonly known as the flu, is a contagious respiratory illness caused by influenza viruses. It can cause mild to severe illness, and at times can lead to death. The flu is different from a cold; it usually comes on suddenly and is more severe.
+                    </p>
+                    <h4 class="text-2xl font-bold text-blue-800 mb-4">Prevention & Care</h4>
+                    <ul class="list-disc list-inside text-gray-700 mb-6 leading-relaxed">
+                        <li>**Get an annual flu vaccine.** This is the most effective way to prevent the flu.</li>
+                        <li>**Avoid close contact** with sick people.</li>
+                        <li>**Cover your mouth and nose** when you cough or sneeze.</li>
+                        <li>**Stay home** when you are sick to prevent spreading the virus to others.</li>
+                        <li>**Antiviral drugs** can be used to treat the flu, but they must be prescribed by a doctor and work best when started early.</li>
+                        <li>**Wash your hands** frequently with soap and water.</li>
+                        <li>**Avoid touching your face**, nose, and mouth.</li>
+                    </ul>
+                    <p class="text-sm text-gray-500 mt-2">Sources: Centers for Disease Control and Prevention (CDC), World Health Organization (WHO)</p>
+                `
+            },
+            'heart-health': {
+                title: 'Heart Health',
+                description: 'A general term for conditions that affect the heart. It is one of the most important aspects of overall well-being.',
+                symptoms: ['Chest pain or discomfort', 'Shortness of breath', 'Dizziness or lightheadedness'],
+                moreContent: `
+                    <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                        Heart health refers to the well-being of the heart and the cardiovascular system. Heart disease is a leading cause of death worldwide, but many risk factors are preventable through lifestyle changes and management.
+                    </p>
+                    <h4 class="text-2xl font-bold text-red-800 mb-4">Tips for a Healthy Heart</h4>
+                    <ul class="list-disc list-inside text-gray-700 mb-6 leading-relaxed">
+                        <li>**Eat a heart-healthy diet** rich in fruits, vegetables, whole grains, and lean proteins.</li>
+                        <li>**Exercise regularly** for at least 30 minutes most days of the week.</li>
+                        <li>**Maintain a healthy weight** to reduce strain on your heart.</li>
+                        <li>**Manage stress** through techniques like yoga, meditation, or hobbies.</li>
+                        <li>**Avoid smoking** and limit alcohol consumption.</li>
+                        <li>**Regular check-ups** with your doctor to monitor blood pressure and cholesterol.</li>
+                        <li>**Get enough sleep** to support cardiovascular health.</li>
+                    </ul>
+                    <p class="text-sm text-gray-500 mt-2">Sources: American Heart Association (AHA), World Heart Federation</p>
+                `
+            },
+            'headache': {
+                title: 'Headache',
+                description: 'Pain or discomfort in the head or face. Tension headaches are the most common type.',
+                symptoms: ['Dull, aching pain in the head', 'Feeling of tightness or pressure across the forehead or sides of the head'],
+                moreContent: `
+                    <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                        A headache is a common symptom of pain in any region of the head. It can be a symptom of a variety of conditions, and there are many different types, including tension headaches, migraines, and cluster headaches.
+                    </p>
+                    <h4 class="text-2xl font-bold text-indigo-800 mb-4">Relief and Prevention</h4>
+                    <ul class="list-disc list-inside text-gray-700 mb-6 leading-relaxed">
+                        <li>**Rest in a dark, quiet room** to help alleviate pain, especially for migraines.</li>
+                        <li>**Over-the-counter pain relievers** like ibuprofen or acetaminophen can be effective.</li>
+                        <li>**Apply a cold or hot compress** to your head or neck.</li>
+                        <li>**Practice relaxation techniques** and manage stress to prevent tension headaches.</li>
+                        <li>**Stay hydrated** and eat regular meals to avoid headaches caused by dehydration or low blood sugar.</li>
+                        <li>**Improve your posture** to prevent neck and back strain that can lead to headaches.</li>
+                    </ul>
+                    <p class="text-sm text-gray-500 mt-2">Sources: American Migraine Foundation, Mayo Clinic</p>
+                `
+            },
+            'migraine': {
+                title: 'Migraine',
+                description: 'A severe type of headache often accompanied by other symptoms like sensitivity to light and sound, and nausea.',
+                symptoms: ['Pulsating or throbbing pain, usually on one side of the head', 'Nausea and vomiting', 'Extreme sensitivity to light and sound'],
+                moreContent: `
+                    <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                        A migraine is a neurological condition that can cause a variety of symptoms, most notably intense headaches. Migraines often begin in childhood, adolescence or early adulthood, and they can progress through four stages: prodrome, aura, attack and post-drome.
+                    </p>
+                    <h4 class="text-2xl font-bold text-indigo-800 mb-4">Migraine Triggers and Treatment</h4>
+                    <ul class="list-disc list-inside text-gray-700 mb-6 leading-relaxed">
+                        <li>**Identify and avoid triggers** such as certain foods, stress, or changes in sleep patterns.</li>
+                        <li>**Triptans** are a class of prescription drugs specifically for migraines.</li>
+                        <li>**Anti-nausea medications** can help with the vomiting that sometimes accompanies a migraine attack.</li>
+                        <li>**Preventive medications** may be prescribed for people who have frequent or severe migraines.</li>
+                        <li>**Maintain a regular sleep schedule** and avoid skipping meals.</li>
+                        <li>**Limit caffeine and alcohol** consumption, as they can be triggers for some people.</li>
+                    </ul>
+                    <p class="text-sm text-gray-500 mt-2">Sources: National Institute of Neurological Disorders and Stroke (NINDS), The Migraine Trust</p>
+                `
+            },
+            'insomnia': {
+                title: 'Insomnia',
+                description: 'A sleep disorder in which you have trouble falling and/or staying asleep.',
+                symptoms: ['Difficulty falling asleep at night', 'Waking up during the night', 'Waking up too early', 'Feeling tired upon waking'],
+                moreContent: `
+                    <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                        Insomnia is a common sleep disorder that can make it hard to fall asleep, hard to stay asleep, or cause you to wake up too early and not be able to get back to sleep. You may still feel tired when you wake up.
+                    </p>
+                    <h4 class="text-2xl font-bold text-gray-800 mb-4">Tips for Better Sleep</h4>
+                    <ul class="list-disc list-inside text-gray-700 mb-6 leading-relaxed">
+                        <li>**Stick to a sleep schedule**, even on weekends.</li>
+                        <li>**Create a restful environment** in your bedroom—dark, quiet, and cool.</li>
+                        <li>**Avoid large meals, caffeine, and alcohol** before bedtime.</li>
+                        <li>**Get regular physical activity**, but avoid exercising too close to sleep.</li>
+                        <li>**Limit naps** to no more than 30 minutes during the day.</li>
+                        <li>**Practice relaxation techniques** like deep breathing or meditation before bed.</li>
+                        <li>**Avoid screens** (phone, tablet, computer) at least an hour before sleep.</li>
+                    </ul>
+                    <p class="text-sm text-gray-500 mt-2">Sources: National Sleep Foundation, Mayo Clinic</p>
+                `
+            },
+            'stomach-flu': {
+                title: 'Stomach Flu',
+                description: 'An inflammation of the stomach and intestines, usually caused by a virus.',
+                symptoms: ['Nausea, vomiting, or diarrhea', 'Stomach cramps', 'Low-grade fever'],
+                moreContent: `
+                    <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                        The "stomach flu," or viral gastroenteritis, is an intestinal infection marked by watery diarrhea, abdominal cramps, nausea or vomiting, and sometimes fever. The most common cause is a virus, and it's not the same as influenza (the flu), which only affects your respiratory system.
+                    </p>
+                    <h4 class="text-2xl font-bold text-green-800 mb-4">Recovery and Care</h4>
+                    <ul class="list-disc list-inside text-gray-700 mb-6 leading-relaxed">
+                        <li>**Stay hydrated** by drinking plenty of water and electrolyte-rich fluids.</li>
+                        <li>**Eat bland foods** like bananas, rice, applesauce, and toast (the BRAT diet) to ease digestion.</li>
+                        <li>**Avoid dairy, caffeine, and fatty or spicy foods** until you feel better.</li>
+                        <li>**Rest** is essential to help your body fight the infection.</li>
+                        <li>**Wash your hands thoroughly** with soap and water to prevent the spread of the virus.</li>
+                        <li>**Avoid preparing food for others** while you are sick.</li>
+                    </ul>
+                    <p class="text-sm text-gray-500 mt-2">Sources: Centers for Disease Control and Prevention (CDC), Mayo Clinic</p>
+                `
+            },
+            'heartburn': {
+                title: 'Heartburn',
+                description: 'A burning sensation in your chest, often after eating, caused by stomach acid splashing back up into your esophagus.',
+                symptoms: ['Burning pain in the chest', 'Sour or bitter taste in the throat', 'Difficulty swallowing'],
+                moreContent: `
+                    <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                        Heartburn is a painful, burning sensation in your chest or throat. It happens when stomach acid backs up into your esophagus. This is a common symptom of gastroesophageal reflux disease (GERD).
+                    </p>
+                    <h4 class="text-2xl font-bold text-red-800 mb-4">Tips for Heartburn Relief</h4>
+                    <ul class="list-disc list-inside text-gray-700 mb-6 leading-relaxed">
+                        <li>**Eat smaller, more frequent meals.**</li>
+                        <li>**Avoid foods and drinks that trigger your heartburn**, such as spicy or fatty foods, chocolate, and caffeine.</li>
+                        <li>**Don't lie down right after eating**; wait at least 2-3 hours.</li>
+                        <li>**Elevate the head of your bed** to help prevent acid reflux.</li>
+                        <li>**Over-the-counter antacids** can provide temporary relief.</li>
+                        <li>**Maintain a healthy weight** to reduce pressure on your abdomen.</li>
+                        <li>**Avoid tight-fitting clothing** around your waist.</li>
+                    </ul>
+                    <p class="text-sm text-gray-500 mt-2">Sources: American Gastroenterological Association, National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK)</p>
+                `
+            },
+            'gastroenteritis': {
+                title: 'Gastroenteritis',
+                description: 'Inflammation of the stomach and intestines, typically caused by a viral infection or food poisoning.',
+                symptoms: ['Diarrhea, vomiting, and stomach cramps', 'Low-grade fever and body aches'],
+                moreContent: `
+                    <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                        Gastroenteritis is the inflammation of the stomach and intestines, resulting in acute diarrhea and/or vomiting. It is commonly caused by a viral infection (e.g., norovirus, rotavirus) but can also be caused by bacteria (e.g., Salmonella, E. coli).
+                    </p>
+                    <h4 class="text-2xl font-bold text-green-800 mb-4">Management and Prevention</h4>
+                    <ul class="list-disc list-inside text-gray-700 mb-6 leading-relaxed">
+                        <li>**Drink plenty of fluids** to prevent dehydration. Oral rehydration solutions are especially helpful.</li>
+                        <li>**Rest** and avoid solid foods for a few hours.</li>
+                        <li>**Gradually reintroduce bland foods** when you feel better.</li>
+                        <li>**Wash your hands** thoroughly and frequently with soap and water to prevent the spread of the virus.</li>
+                        <li>**Avoid preparing food for others** while you are sick.</li>
+                    </ul>
+                    <p class="text-sm text-gray-500 mt-2">Sources: Centers for Disease Control and Prevention (CDC), Mayo Clinic</p>
+                `
+            },
+            'acne': {
+                title: 'Acne',
+                description: 'A common skin condition that occurs when hair follicles plug with oil and dead skin cells.',
+                symptoms: ['Pimples, whiteheads, or blackheads', 'Red, inflamed skin', 'Cysts or nodules in severe cases'],
+                moreContent: `
+                    <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                        Acne is a skin condition that affects most people at some point in their lives. It's caused by a combination of factors, including excess oil production, bacteria, and hormonal changes. It is most common among teenagers, though it can affect people of all ages.
+                    </p>
+                    <h4 class="text-2xl font-bold text-rose-800 mb-4">Skincare & Treatment</h4>
+                    <ul class="list-disc list-inside text-gray-700 mb-6 leading-relaxed">
+                        <li>**Wash your face twice a day** with a gentle cleanser.</li>
+                        <li>**Use non-comedogenic products** that won't clog pores.</li>
+                        <li>**Avoid touching your face** and picking or popping pimples, which can cause scarring.</li>
+                        <li>**Over-the-counter creams** containing benzoyl peroxide or salicylic acid can be effective.</li>
+                        <li>**For severe cases, consult a dermatologist** who can prescribe stronger medications.</li>
+                        <li>**Maintain a healthy diet** and stay hydrated.</li>
+                        <li>**Change your pillowcases** and wash towels frequently.</li>
+                    </ul>
+                    <p class="text-sm text-gray-500 mt-2">Sources: American Academy of Dermatology Association, Mayo Clinic</p>
+                `
+            },
+            'dermatitis': {
+                title: 'Dermatitis',
+                description: 'A general term for inflammation of the skin. It can be caused by allergies, irritants, or genetics.',
+                symptoms: ['Itchy rash and dry skin', 'Redness, swelling, and blisters'],
+                moreContent: `
+                    <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                        Dermatitis is a general term that describes skin inflammation. It has many causes and forms, including atopic dermatitis (eczema), seborrheic dermatitis (dandruff), and contact dermatitis (from an irritant). It usually involves a red, itchy rash.
+                    </p>
+                    <h4 class="text-2xl font-bold text-purple-800 mb-4">Care and Management</h4>
+                    <ul class="list-disc list-inside text-gray-700 mb-6 leading-relaxed">
+                        <li>**Use gentle, fragrance-free cleansers and moisturizers.**</li>
+                        <li>**Identify and avoid triggers** that cause flare-ups.</li>
+                        <li>**Apply a cold compress** to relieve itching.</li>
+                        <li>**Over-the-counter hydrocortisone creams** can reduce redness and itching.</li>
+                        <li>**Consult a dermatologist** for a proper diagnosis and treatment plan.</li>
+                        <li>**Avoid scratching** the affected area to prevent further irritation and infection.</li>
+                    </ul>
+                    <p class="text-sm text-gray-500 mt-2">Sources: American Academy of Dermatology Association, Mayo Clinic</p>
+                `
+            },
+            'hypertension': {
+                title: 'Hypertension (High Blood Pressure)',
+                description: 'A common condition in which the long-term force of the blood against your artery walls is high enough that it may eventually cause health problems, such as heart disease.',
+                symptoms: ['Often has no symptoms', 'Headaches, shortness of breath, or nosebleeds (in severe cases)'],
+                moreContent: `
+                    <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                        Hypertension, or high blood pressure, is a serious medical condition. It's often called the "silent killer" because it usually has no symptoms. If left untreated, it can lead to heart attack, stroke, kidney disease, and other serious health issues.
+                    </p>
+                    <h4 class="text-2xl font-bold text-indigo-800 mb-4">Prevention & Management</h4>
+                    <ul class="list-disc list-inside text-gray-700 mb-6 leading-relaxed">
+                        <li>**Maintain a healthy diet** low in sodium and rich in potassium.</li>
+                        <li>**Engage in regular physical activity** such as brisk walking or jogging.</li>
+                        <li>**Limit alcohol consumption** and **quit smoking.**</li>
+                        <li>**Take prescribed medications** as directed by your doctor.</li>
+                        <li>**Reduce stress** through relaxation techniques like meditation or yoga.</li>
+                        <li>**Monitor your blood pressure** at home and keep a log for your doctor.</li>
+                    </ul>
+                    <p class="text-sm text-gray-500 mt-2">Sources: American Heart Association, World Health Organization</p>
+                `
+            },
+            'diabetes': {
+                title: 'Diabetes',
+                description: 'A chronic disease that affects how your body turns food into energy. Your body either doesn\'t make enough insulin or can\'t use the insulin it makes as well as it should.',
+                symptoms: ['Increased thirst and frequent urination', 'Unexplained weight loss', 'Fatigue and blurred vision'],
+                moreContent: `
+                    <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                        Diabetes is a chronic health condition that affects how your body converts food into energy. Most of the food you eat is broken down into glucose (sugar) and released into your bloodstream. When your blood sugar goes up, it signals your pancreas to release insulin.
+                    </p>
+                    <h4 class="text-2xl font-bold text-blue-800 mb-4">Lifestyle Management</h4>
+                    <ul class="list-disc list-inside text-gray-700 mb-6 leading-relaxed">
+                        <li>**Follow a healthy meal plan** that balances carbohydrates, proteins, and fats.</li>
+                        <li>**Regular physical activity** helps your body use insulin more efficiently.</li>
+                        <li>**Monitor your blood sugar levels** as recommended by your doctor.</li>
+                        <li>**Take medications** or insulin as prescribed.</li>
+                        <li>**Educate yourself** about your condition and work with your healthcare team.</li>
+                        <li>**Maintain a healthy weight.**</li>
+                        <li>**Limit sugary drinks and processed foods.**</li>
+                    </ul>
+                    <p class="text-sm text-gray-500 mt-2">Sources: American Diabetes Association, Centers for Disease Control and Prevention (CDC)</p>
+                `
+            },
+            'asthma': {
+                title: 'Asthma',
+                description: 'A chronic disease of the airways that makes breathing difficult. It causes inflammation and narrowing of the bronchial tubes.',
+                symptoms: ['Shortness of breath and wheezing', 'Chest tightness or pain', 'Coughing, especially at night'],
+                moreContent: `
+                    <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                        Asthma is a long-term disease that affects the airways in your lungs. When a person with asthma comes into contact with a trigger, their airways become swollen and inflamed, and the muscles around the airways tighten. This can make it difficult to breathe, leading to an asthma attack.
+                    </p>
+                    <h4 class="text-2xl font-bold text-purple-800 mb-4">Asthma Management</h4>
+                    <ul class="list-disc list-inside text-gray-700 mb-6 leading-relaxed">
+                        <li>**Work with your doctor** to develop an Asthma Action Plan.</li>
+                        <li>**Identify and avoid triggers** like pollen, dust, and pet dander.</li>
+                        <li>**Use your inhaler** or other prescribed medications as directed.</li>
+                        <li>**Avoid respiratory irritants** like tobacco smoke and chemical fumes.</li>
+                        <li>**Maintain a clean environment** to reduce allergens.</li>
+                        <li>**Practice breathing exercises** to improve lung capacity.</li>
+                    </ul>
+                    <p class="text-sm text-gray-500 mt-2">Sources: Asthma and Allergy Foundation of America (AAFA), American Lung Association</p>
+                `
+            },
+            'arthritis': {
+                title: 'Arthritis',
+                description: 'Inflammation of one or more joints, causing pain and stiffness that can worsen with age.',
+                symptoms: ['Joint pain, swelling, and stiffness', 'Decreased range of motion'],
+                moreContent: `
+                    <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                        Arthritis is not a single disease; it's an umbrella term for joint pain or joint disease. There are more than 100 different types of arthritis and related conditions. The most common forms are osteoarthritis and rheumatoid arthritis.
+                    </p>
+                    <h4 class="text-2xl font-bold text-orange-800 mb-4">Coping with Arthritis</h4>
+                    <ul class="list-disc list-inside text-gray-700 mb-6 leading-relaxed">
+                        <li>**Engage in low-impact exercise** like swimming or cycling to strengthen muscles around joints.</li>
+                        <li>**Use hot and cold therapy** to relieve pain and stiffness.</li>
+                        <li>**Maintain a healthy weight** to reduce stress on joints.</li>
+                        <li>**Over-the-counter pain relievers** can help manage discomfort.</li>
+                        <li>**Consult a doctor** or rheumatologist for a proper diagnosis and treatment plan.</li>
+                        <li>**Incorporate anti-inflammatory foods** like leafy greens and fatty fish into your diet.</li>
+                    </ul>
+                    <p class="text-sm text-gray-500 mt-2">Sources: Arthritis Foundation, Centers for Disease Control and Prevention (CDC)</p>
+                `
+            },
+            'osteoporosis': {
+                title: 'Osteoporosis',
+                description: 'A condition in which bones become weak and brittle, making them susceptible to fractures...',
+                symptoms: ['Back pain', 'Loss of height over time', 'A bone that breaks much more easily than expected'],
+                moreContent: `
+                    <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                        Osteoporosis is a disease that weakens bones, increasing the risk of sudden and unexpected fractures. The disease often progresses without any symptoms or pain until a fracture occurs.
+                    </p>
+                    <h4 class="text-2xl font-bold text-gray-800 mb-4">Bone Health & Prevention</h4>
+                    <ul class="list-disc list-inside text-gray-700 mb-6 leading-relaxed">
+                        <li>**Ensure adequate calcium and Vitamin D intake** through diet or supplements.</li>
+                        <li>**Engage in weight-bearing exercises** like walking, jogging, or dancing.</li>
+                        <li>**Avoid smoking** and limit alcohol consumption.</li>
+                        <li>**Consult a doctor** to discuss bone density testing and potential medications.</li>
+                        <li>**Incorporate protein-rich foods** into your diet.</li>
+                    </ul>
+                    <p class="text-sm text-gray-500 mt-2">Sources: National Osteoporosis Foundation, Mayo Clinic</p>
+                `
+            },
+        };
+
+        const contentArea = document.getElementById('content-area');
+
+        // Function to show a temporary message box
+        function showMessageBox(message) {
+            const messageBoxContainer = document.getElementById('message-box-container');
+            const messageText = document.getElementById('message-text');
+            messageText.textContent = message;
+            messageBoxContainer.classList.remove('hidden');
+        }
+
+        // Function to hide the temporary message box
+        function hideMessageBox() {
+            const messageBoxContainer = document.getElementById('message-box-container');
+            messageBoxContainer.classList.add('hidden');
+        }
+
+        // Dummy function to simulate a call to an AI to generate an image
+        async function generateImage(prompt) {
+            // Placeholder for an actual API call to an AI image generation model
+            const apiEndpoint = 'YOUR_AI_IMAGE_GENERATION_API_ENDPOINT';
+            console.log(`Sending prompt to AI: "${prompt}"`);
+
+            // Simulating API latency
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const imageUrl = `https://picsum.photos/800/600?random=${Math.floor(Math.random() * 100)}`;
+                    console.log(`Image generated: ${imageUrl}`);
+                    resolve(imageUrl);
+                }, 2000); // Simulate a 2-second delay
+            });
+        }
+
+        // Function to render the home page
+        function renderHomePage() {
+            contentArea.innerHTML = `
+                <section class="hero text-white text-center py-20 md:py-32 px-4 rounded-lg shadow-xl">
+                    <div class="max-w-4xl mx-auto">
+                        <h2 class="text-4xl md:text-6xl font-extrabold mb-4 leading-tight">Your Trusted Guide to Wellness</h2>
+                        <p class="text-lg md:text-xl font-medium mb-8">
+                            Empowering you to live a healthier life with reliable and easy-to-understand health information.
+                        </p>
+                        <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+                            <a href="#issues" class="bg-white text-indigo-600 font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-gray-100 transition-colors duration-300 transform hover:scale-105">
+                                Explore Health Issues
+                            </a>
+                            <a href="#about" class="bg-transparent text-white font-semibold py-3 px-8 rounded-full shadow-lg border-2 border-white hover:bg-white hover:text-indigo-600 transition-colors duration-300 transform hover:scale-105">
+                                Learn About Us
+                            </a>
+                        </div>
+                    </div>
+                </section>
+                <section class="mt-16">
+                    <h3 class="section-header text-center mb-10">Popular Health Topics</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <div class="bg-white p-6 rounded-lg card">
+                            <h4 class="text-xl font-bold text-gray-800 mb-2">The Common Cold</h4>
+                            <p class="text-gray-600">A viral infection of your nose and throat.</p>
+                            <a href="#details/cold" class="text-indigo-600 font-semibold mt-4 inline-block">Learn More →</a>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg card">
+                            <h4 class="text-xl font-bold text-gray-800 mb-2">Seasonal Allergies</h4>
+                            <p class="text-gray-600">An immune system response to allergens.</p>
+                            <a href="#details/allergies" class="text-indigo-600 font-semibold mt-4 inline-block">Learn More →</a>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg card">
+                            <h4 class="text-xl font-bold text-gray-800 mb-2">Stress & Anxiety</h4>
+                            <p class="text-gray-600">Mental and emotional strain or tension.</p>
+                            <a href="#details/stress" class="text-indigo-600 font-semibold mt-4 inline-block">Learn More →</a>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg card">
+                            <h4 class="text-xl font-bold text-gray-800 mb-2">Influenza (Flu)</h4>
+                            <p class="text-gray-600">A common viral infection of the respiratory system.</p>
+                            <a href="#details/flu" class="text-indigo-600 font-semibold mt-4 inline-block">Learn More →</a>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg card">
+                            <h4 class="text-xl font-bold text-gray-800 mb-2">Heart Health</h4>
+                            <p class="text-gray-600">General term for conditions affecting the heart.</p>
+                            <a href="#details/heart-health" class="text-indigo-600 font-semibold mt-4 inline-block">Learn More →</a>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg card">
+                            <h4 class="text-xl font-bold text-gray-800 mb-2">Headache</h4>
+                            <p class="text-gray-600">Pain or discomfort in the head or face.</p>
+                            <a href="#details/headache" class="text-indigo-600 font-semibold mt-4 inline-block">Learn More →</a>
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+
+        // Function to render the issues page
+        function renderIssuesPage() {
+            let issuesHtml = `
+                <section class="py-8 px-4">
+                    <h2 class="section-header text-center mb-10">All Health Issues</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            `;
+            for (const issueId in allHealthIssues) {
+                const issue = allHealthIssues[issueId];
+                issuesHtml += `
+                    <div class="bg-white p-6 rounded-lg card">
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">${issue.title}</h3>
+                        <p class="text-gray-600">${issue.description}</p>
+                        <a href="#details/${issueId}" class="text-indigo-600 font-semibold mt-4 inline-block">Learn More →</a>
+                    </div>
+                `;
+            }
+            issuesHtml += `
+                    </div>
+                </section>
+            `;
+            contentArea.innerHTML = issuesHtml;
+        }
+
+        // Function to render a specific health issue detail page
+        async function renderDetailPage(issueId) {
+            const issue = allHealthIssues[issueId];
+            if (!issue) {
+                contentArea.innerHTML = `<section class="py-8 px-4 text-center"><h2 class="text-2xl font-bold">Issue not found!</h2><p class="mt-4"><a href="#issues" class="text-indigo-600 hover:underline">Go back to all issues</a></p></section>`;
+                return;
+            }
+
+            showMessageBox(`Generating an image to illustrate this health issue...`);
+            const prompt = `A digital illustration of a person with ${issue.title.toLowerCase()}.`;
+            const imageUrl = await generateImage(prompt);
+            hideMessageBox();
+
+            contentArea.innerHTML = `
+                <section class="bg-white p-8 rounded-lg shadow-xl">
+                    <div class="max-w-4xl mx-auto">
+                        <h2 class="text-4xl md:text-5xl font-extrabold text-indigo-800 mb-4">${issue.title}</h2>
+                        <div id="image-container" class="mb-8">
+                            <img src="${imageUrl}" alt="Illustration for ${issue.title}" class="rounded-lg shadow-md w-full h-auto object-cover max-h-96">
+                        </div>
+                        <p class="text-lg md:text-xl text-gray-600 mb-6 leading-relaxed">${issue.description}</p>
+
+                        <div class="bg-indigo-50 p-6 rounded-lg mb-6">
+                            <h3 class="text-2xl font-bold text-indigo-700 mb-3">Common Symptoms</h3>
+                            <ul class="list-disc list-inside text-gray-700 space-y-1">
+                                ${issue.symptoms.map(symptom => `<li>${symptom}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div class="text-content">
+                            ${issue.moreContent}
+                        </div>
+                        <a href="#issues" class="inline-block bg-indigo-600 text-white font-semibold py-2 px-6 rounded-md shadow-md hover:bg-indigo-700 transition-colors duration-300 mt-8">
+                            ← Back to Index
+                        </a>
+                    </div>
+                </section>
+            `;
+        }
+        
+        // Function to handle review submission
+        function submitReview() {
+            const reviewText = document.getElementById('reviewText').value;
+            if (reviewText.trim() === '') {
+                alert('Please write a review before submitting.');
+                return;
+            }
+            
+            showMessageBox('Thank you for your review!');
+            
+            setTimeout(() => {
+                hideMessageBox();
+                document.getElementById('reviewText').value = '';
+            }, 2000);
+        }
+
+        // Function to render the about page
+        async function renderAboutPage() {
+            const aboutContent = `
+                <section class="bg-white p-8 rounded-lg shadow-xl mb-8">
+                    <div class="max-w-4xl mx-auto">
+                        <h2 class="section-header text-center mb-6">About HealthWise</h2>
+                        <div class="prose max-w-none text-gray-700 mb-8">
+                            <p>
+                                Welcome to HealthWise, your trusted source for clear, concise, and reliable health information. Our mission is to empower individuals to make informed decisions about their well-being by providing easy-to-understand guides on common health issues.
+                            </p>
+                            <p class="mt-4">
+                                In a world filled with complex medical jargon and conflicting advice, we strive to be a beacon of clarity. Our content is carefully curated and sourced from reputable organizations to ensure accuracy and trustworthiness. We believe that knowledge is the first step towards a healthier life.
+                            </p>
+                            <h3 class="text-2xl font-bold text-indigo-700 mt-8 mb-4">Our Commitment</h3>
+                            <ul class="list-disc list-inside space-y-2">
+                                <li><strong>Clarity:</strong> We break down complex health topics into simple, actionable information.</li>
+                                <li><strong>Accuracy:</strong> All our content is based on information from credible health institutions.</li>
+                                <li><strong>Accessibility:</strong> Our platform is designed to be easy to use and navigate for everyone.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+                <section class="bg-gray-100 p-8 rounded-lg shadow-inner">
+                    <div class="max-w-4xl mx-auto">
+                        <h2 class="text-3xl font-bold text-gray-800 mb-6">Leave a Review</h2>
+                        <form id="reviewForm">
+                            <div class="mb-4">
+                                <label for="reviewText" class="block text-gray-700 font-medium mb-2">Your Review</label>
+                                <textarea id="reviewText" name="reviewText" rows="4" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Tell us what you think..."></textarea>
+                            </div>
+                            <button type="button" onclick="submitReview()" class="bg-indigo-600 text-white font-semibold py-2 px-6 rounded-md shadow-md hover:bg-indigo-700 transition-colors duration-300">
+                                Submit Review
+                            </button>
+                        </form>
+                    </div>
+                </section>
+            `;
+            contentArea.innerHTML = aboutContent;
+        }
+
+        // Function to render the contact page
+        function renderContactPage() {
+            contentArea.innerHTML = `
+                <section class="bg-white p-8 rounded-lg shadow-xl">
+                    <div class="max-w-4xl mx-auto">
+                        <h2 class="section-header text-center mb-6">Contact Us</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="bg-gray-100 p-6 rounded-lg border border-gray-200">
+                                <h3 class="text-2xl font-bold text-indigo-700 mb-3">Get In Touch</h3>
+                                <p class="text-gray-700 mb-4">
+                                    We'd love to hear from you. Please reach out to us with any questions, feedback, or suggestions.
+                                </p>
+                                <ul class="text-gray-700 space-y-2">
+                                    <li><strong>Email:</strong> contact@healthwise.com</li>
+                                    <li><strong>Phone:</strong> (123) 456-7890</li>
+                                    <li><strong>Address:</strong> 123 Wellness Way, Health City, CA 90210</li>
+                                </ul>
+                            </div>
+                            <div class="bg-gray-100 p-6 rounded-lg border border-gray-200">
+                                <h3 class="text-2xl font-bold text-indigo-700 mb-3">Follow Us</h3>
+                                <p class="text-gray-700 mb-4">
+                                    Stay connected and get the latest updates on social media.
+                                </p>
+                                <ul class="space-y-2">
+                                    <li><a href="#" class="text-indigo-600 hover:underline flex items-center"><svg class="h-5 w-5 mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.54,6.24a3.89,3.89,0,0,0-2.72-2.72C18.67,3.13,12,3.13,12,3.13s-6.67,0-7.82.39A3.89,3.89,0,0,0,1.46,6.24C1.07,7.4,1.07,12,1.07,12s0,4.6.39,5.76a3.89,3.89,0,0,0,2.72,2.72C5.33,20.87,12,20.87,12,20.87s6.67,0,7.82-.39a3.89,3.89,0,0,0,2.72-2.72C22.93,16.6,22.93,12,22.93,12s0-4.6-.39-5.76ZM9.5,15.6V8.4L15.63,12Z"></path></svg> YouTube</a></li>
+                                    <li><a href="#" class="text-indigo-600 hover:underline flex items-center"><svg class="h-5 w-5 mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M23,12A11,11,0,0,1,12,23,11,11,0,0,1,1,12,11,11,0,0,1,12,1,11,11,0,0,1,23,12ZM14.93,11a1,1,0,0,0,0-2.3,1,1,0,0,0-1,0,1,1,0,0,0,0,2.3A1.17,1.17,0,0,0,14.93,11ZM12,20.5a8.5,8.5,0,1,0-8.5-8.5A8.5,8.5,0,0,0,12,20.5ZM17.15,10.22a4.42,4.42,0,0,0-2.67-1.42A3.87,3.87,0,0,0,12,8.19,3.87,3.87,0,0,0,9.52,8.8,4.42,4.42,0,0,0,6.85,10.22a1.18,1.18,0,0,0,0,2.15,1.17,1.17,0,0,0,1.41,0,2.6,2.6,0,0,1,1.52-.7,1,1,0,0,0,.76-.85,1,1,0,0,0-1-.88,1,1,0,0,0-.86.91c-.13.31-.22.56-.22.56-1.54,1.12-1.5,2-1.5,2h5a1,1,0,0,0,0-2h-.14c-.11-.25-.32-.45-.48-.63A1.17,1.17,0,0,0,17.15,10.22Z"></path></svg> Facebook</a></li>
+                                    <li><a href="#" class="text-indigo-600 hover:underline flex items-center"><svg class="h-5 w-5 mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M21,3H3A2,2,0,0,0,1,5V19a2,2,0,0,0,2,2H21a2,2,0,0,0,2-2V5A2,2,0,0,0,21,3ZM12,16a4,4,0,1,1,4-4A4,4,0,0,1,12,16ZM12,10a2,2,0,1,0,2,2A2,2,0,0,0,12,10ZM19,7a1,1,0,1,1,1-1A1,1,0,0,1,19,7Z"></path></svg> Instagram</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            `;
+            contentArea.innerHTML = contactContent;
+        }
+
+        // Function to check URL and render the appropriate page
+        async function renderContent(page, issueId) {
+            if (page === 'details' && issueId) {
+                await renderDetailPage(issueId);
+            } else if (page === 'issues') {
+                renderIssuesPage();
+            } else if (page === 'about') {
+                await renderAboutPage();
+            } else if (page === 'contact') {
+                renderContactPage();
+            } else {
+                renderHomePage();
+            }
+        }
+
+        // Initial render on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('a[href^="#"]').forEach(link => {
+                link.addEventListener('click', (event) => {
+                    const page = event.target.getAttribute('href').substring(1);
+                    if (page === 'about' || page === 'contact' || page === 'issues' || page === 'home') {
+                        event.preventDefault();
+                        window.location.hash = page;
+                    }
+                });
+            });
+            
+            // Check for initial hash and render the correct page
+            function handleHashChange() {
+                const hash = window.location.hash.substring(1);
+                const parts = hash.split('/');
+                const page = parts[0] || 'home';
+                const issueId = parts[1];
+                renderContent(page, issueId);
+            }
+
+            // Call on initial load
+            handleHashChange();
+
+            // Listen for changes to the URL hash to handle navigation
+            window.addEventListener('hashchange', handleHashChange);
+        });
+    </script>
+</body>
+</html>
